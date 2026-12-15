@@ -1,0 +1,2 @@
+# 仓库内统一使用 LF 换行（Windows 检出时由 Git 处理）
+* text=auto eol=lf
