@@ -1,0 +1,15 @@
+# OS
+Thumbs.db
+.DS_Store
+
+# 编辑器
+.vscode/
+.idea/
+
+# Python（如果以后加脚本）
+__pycache__/
+*.pyc
+.venv/
+
+# 本地草稿
+*.local.*

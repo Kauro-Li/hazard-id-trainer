@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>危险源辨识练习器 · Hazard ID Trainer</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1e222b;
+    --line: #2a2f3a;
+    --text: #e6e9ef;
+    --muted: #8b93a7;
+    --accent: #4c8dff;
+    --ok: #35c48a;
+    --bad: #ff5d5d;
+    --warn: #ffb84d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    line-height: 1.7;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+
+  header h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .5px; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+
+  .bar {
+    display: flex; align-items: center; gap: 12px;
+    margin: 18px 0; flex-wrap: wrap;
+  }
+  .progress {
+    flex: 1; min-width: 140px; height: 6px; border-radius: 99px;
+    background: var(--panel-2); overflow: hidden;
+  }
+  .progress > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+  .stat { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .stat b { color: var(--text); }
+
+  .btn {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 14px; font-size: 13px; cursor: pointer;
+    font-family: inherit; transition: .15s;
+  }
+  .btn:hover { border-color: var(--accent); color: #fff; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 17px; }
+  .context { margin: 0; color: #c5cbda; font-size: 14px; }
+
+  .hazard {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .hazard .q { display: flex; align-items: center; gap: 10px; }
+  .num {
+    flex: 0 0 24px; height: 24px; border-radius: 6px;
+    background: var(--panel-2); color: var(--muted);
+    font-size: 12px; display: grid; place-items: center;
+  }
+  .hazard .text { flex: 1; font-size: 14px; }
+  .choices { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .choice {
+    flex: 1 1 160px; padding: 8px 10px; font-size: 13px; cursor: pointer;
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 8px; color: var(--text); font-family: inherit; transition: .15s;
+  }
+  .choice:hover { border-color: var(--accent); }
+  .choice[aria-pressed="true"] { border-color: var(--accent); color: #fff; }
+  .choice.correct { border-color: var(--ok); color: var(--ok); }
+  .choice.wrong { border-color: var(--bad); color: var(--bad); }
+  .choice:disabled { cursor: default; }
+
+  .explain {
+    margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: var(--panel-2); font-size: 13px; color: #c5cbda;
+    border-left: 3px solid var(--accent);
+  }
+  .explain.ok { border-left-color: var(--ok); }
+  .explain.bad { border-left-color: var(--bad); }
+  .explain b { color: var(--text); }
+
+  .kcard { display: none; }
+  .kcard.open { display: block; }
+  .kcard table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .kcard th, .kcard td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  .kcard th { color: var(--muted); font-weight: 500; }
+
+  .done { text-align: center; padding: 32px 16px; }
+  .done .big { font-size: 40px; font-weight: 700; color: var(--accent); }
+  .done .big small { font-size: 16px; color: var(--muted); font-weight: 400; }
+  .wrong-list { text-align: left; margin-top: 20px; }
+  .wrong-item { border-left: 3px solid var(--bad); padding: 8px 12px; margin-bottom: 8px; background: var(--panel); border-radius: 6px; font-size: 13px; }
+
+  footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>危险源辨识练习器</h1>
+    <p>判断每一条隐患属于第一类还是第二类危险源</p>
+  </header>
+
+  <div class="bar">
+    <div class="progress"><i id="progressFill"></i></div>
+    <div class="stat">场景 <b id="statScene">1</b>/<b id="statTotal">8</b></div>
+    <div class="stat">正确 <b id="statScore">0</b>/<b id="statAnswered">0</b></div>
+    <button class="btn" id="btnKcard">知识卡</button>
+  </div>
+
+  <div class="card kcard" id="kcard">
+    <h2>第一类 vs 第二类</h2>
+    <table>
+      <tr><th></th><th>是什么</th><th>决定</th></tr>
+      <tr><td><b>第一类</b></td><td>系统中的<b>能量或危险物质本身</b></td><td>事故后果的<b>严重程度</b></td></tr>
+      <tr><td><b>第二类</b></td><td>导致约束/限制措施<b>失效</b>的因素：人的失误、物的故障、环境因素</td><td>事故发生的<b>可能性</b></td></tr>
+    </table>
+    <p class="stat" style="margin:8px 0 0">判据：这条隐患是「能量/物质本身」，还是「让能量失去约束的原因」？</p>
+  </div>
+
+  <div id="stage"></div>
+
+  <footer>
+    内容依据《安全原理》第一章危险源分类 · <a href="README.md">README</a>
+  </footer>
+</div>
+
+<script src="data/scenarios.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
