@@ -1,5 +1,7 @@
 # 危险源辨识练习器 · Hazard ID Trainer
 
+[![CI](https://github.com/Kauro-Li/hazard-id-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/Kauro-Li/hazard-id-trainer/actions/workflows/ci.yml)
+
 把《安全原理》第一章的**危险源分类**做成可练习的小工具：给出一个作业场景，
 判断每条隐患属于**第一类危险源**还是**第二类危险源**，即时给解析。
 
@@ -29,6 +31,13 @@ python -m http.server 8000
 
 > 数据放在 `data/scenarios.js`（赋给 `window.SCENARIOS`），而不是 JSON 文件——
 > 这样 `file://` 直接打开也能读到数据，不会被浏览器的 fetch 跨域策略拦住。
+
+## 本地校验
+
+```bash
+node --check app.js
+node scripts/check-scenarios.mjs
+```
 
 ## 功能
 
