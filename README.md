@@ -67,9 +67,11 @@ node scripts/check-scenarios.mjs
 ## 目录
 
 ```
-index.html            界面（内联样式）
-app.js                判题与渲染逻辑
-data/scenarios.js     场景库
+index.html                     界面（内联样式）
+app.js                         判题与渲染逻辑
+data/scenarios.js              场景库
+scripts/check-scenarios.mjs    场景数据校验
+.github/workflows/ci.yml       CI 配置
 ```
 
 ## 内容依据
