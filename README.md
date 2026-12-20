@@ -45,6 +45,7 @@ node scripts/check-scenarios.mjs
 - 每条答完立刻给对错 + **为什么**
 - 右上「知识卡」可随时看第一类 / 第二类的定义与判据
 - 结束后显示正确率 + 错题回顾，可重练
+- GitHub Actions CI：push 后自动检查 JS 语法与场景数据，README 顶部有状态徽章
 
 ## 题库
 
