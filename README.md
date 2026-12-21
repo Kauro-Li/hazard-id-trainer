@@ -7,6 +7,14 @@
 
 零依赖、纯前端，浏览器直接打开 `index.html` 即可使用。
 
+## 界面截图
+
+![开始页](docs/screenshots/01-start.jpeg)
+
+![答题反馈](docs/screenshots/02-feedback.jpeg)
+
+![正确率与错题回顾](docs/screenshots/03-result.jpeg)
+
 ## 它练的是什么
 
 | 类型             | 是什么                                                                          | 决定                   |
@@ -19,7 +27,7 @@
 ## 用法
 
 ```
-直接双击 index.html
+下载或 Clone 后双击 index.html 即可使用
 ```
 
 或用任意静态服务器：
